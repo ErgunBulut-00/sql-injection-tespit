@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+gecmis.db
+arayuz/node_modules/
+arayuz/dist/
+data/*.csv

@@ -1,0 +1,23 @@
+{
+  "Logistic Regression":{
+    "Accuracy":0.994,
+    "Precision":0.9991,
+    "Recall":0.9846,
+    "F1":0.9918,
+    "Süre (sn)":4.4588
+  },
+  "Linear SVM":{
+    "Accuracy":0.9969,
+    "Precision":0.9996,
+    "Recall":0.9921,
+    "F1":0.9958,
+    "Süre (sn)":3.0831
+  },
+  "Random Forest":{
+    "Accuracy":0.9961,
+    "Precision":0.9991,
+    "Recall":0.9903,
+    "F1":0.9947,
+    "Süre (sn)":6.4836
+  }
+}
