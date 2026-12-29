@@ -26,6 +26,16 @@ arayuz/              React arayüzü
 requirements.txt     Python paketleri
 ```
 
+## Model sonuçları
+
+| Model | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Logistic Regression | 0,9939 | 0,9996 | 0,9838 | 0,9916 |
+| **Linear SVM** | **0,9972** | **0,9996** | **0,9930** | **0,9963** |
+| Random Forest | 0,9960 | 1,0000 | 0,9890 | 0,9945 |
+
+En yüksek F1 ve recall değerini verdiği için Linear SVM kullanılıyor. Sonuçlar bu veri setinin test bölümüne aittir, sistem tek başına bir koruma olarak düşünülmemelidir.
+
 ## Kurulum
 
 Gerekenler: Python 3, Node.js 22 veya üstü, Git.
