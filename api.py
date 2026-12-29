@@ -1,7 +1,7 @@
 import json
-import math
 import re
 import sqlite3
+from contextlib import closing
 from datetime import datetime
 from typing import Optional
 
@@ -20,7 +20,7 @@ VT = "gecmis.db"
 
 
 def vt_baglan():
-    return sqlite3.connect(VT)
+    return closing(sqlite3.connect(VT))
 
 
 with vt_baglan() as baglanti:
@@ -34,16 +34,20 @@ with vt_baglan() as baglanti:
             tarih TEXT NOT NULL
         )
     """)
+    baglanti.commit()
 
 # ---- Şüpheli kalıplar ----
+# Kararı model verir. Bu kalıplar sadece sonuç ekranında
+# hangi kısımların şüpheli olduğunu göstermek için kullanılır.
 SUPHELI = {
     "Tırnak işareti": r"['\"]",
     "Yorum işareti": r"--|#|/\*",
-    "Mantıksal ifade (OR/AND)": r"\b(or|and)\b",
-    "UNION": r"\bunion\b",
-    "Zaman gecikmesi": r"\b(sleep|pg_sleep|benchmark|waitfor)\b",
-    "Çoklu sorgu (;)": r";",
-    "Her zaman doğru koşul": r"\b(\d+)\s*=\s*\1\b",
+    "Mantıksal ifade (OR/AND)": r"\b(?:or|and)\b",
+    "UNION SELECT": r"\bunion\s+(?:all\s+)?select\b",
+    "Zaman gecikmesi": r"\b(?:sleep|pg_sleep|benchmark|waitfor)\b",
+    "Çoklu sorgu (;)": r";\s*\w+",
+    "Tehlikeli komut": r"\b(?:drop|delete|truncate|alter|exec|shutdown)\b",
+    "Her zaman doğru koşul": r"\b(\d+)\s*=\s*\1\b|'([^']*)'\s*=\s*'\2",
 }
 
 
@@ -57,9 +61,8 @@ def supheli_kisimlar(metin):
 
 
 def tahmin_et(metin):
-    skor = float(model.decision_function([metin])[0])
-    skor = max(min(skor, 30), -30)
-    olasilik = 1 / (1 + math.exp(-skor))
+    # predict_proba: modelin "bu bir saldırı" deme olasılığı (0 ile 1 arası)
+    olasilik = float(model.predict_proba([metin])[0][1])
     saldiri = olasilik >= 0.5
     guven = olasilik if saldiri else 1 - olasilik
 
@@ -90,22 +93,21 @@ class Girdi(BaseModel):
     metin: str
 
 
-def bos_mu(metin):
-    if not metin.strip():
-        raise HTTPException(status_code=400, detail="Girdi boş olamaz.")
-
-
 @app.post("/analiz")
 def analiz(girdi: Girdi):
-    bos_mu(girdi.metin)
+    if not girdi.metin.strip():
+        raise HTTPException(status_code=400, detail="Girdi boş olamaz.")
+
     saldiri, guven, seviye = tahmin_et(girdi.metin)
     tarih = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
+    # Parametreli sorgu (?): kullanıcının girdisi SQL olarak çalışamaz
     with vt_baglan() as baglanti:
         baglanti.execute(
             "INSERT INTO gecmis (girdi, saldiri, guven, seviye, tarih) VALUES (?, ?, ?, ?, ?)",
             (girdi.metin, int(saldiri), guven, seviye, tarih),
         )
+        baglanti.commit()
 
     return {
         "girdi": girdi.metin,
@@ -154,13 +156,20 @@ def gecmis(arama: Optional[str] = None, filtre: Optional[str] = None):
 def gecmisi_temizle():
     with vt_baglan() as baglanti:
         silinen = baglanti.execute("DELETE FROM gecmis").rowcount
+        baglanti.commit()
     return {"silinen": silinen}
 
 
 @app.get("/metrikler")
 def metrik():
+    en_iyi = max(metrikler, key=lambda isim: metrikler[isim]["F1"])
     return {
-        "en_iyi_model": "Linear SVM",
-        "neden": "En yüksek F1 ve recall değerine sahip, ayrıca en hızlı eğitilen model.",
+        "en_iyi_model": en_iyi,
+        "neden": (
+            f"Üç model içinde en yüksek F1 (%{metrikler[en_iyi]['F1'] * 100:.2f}) ve "
+            f"recall (%{metrikler[en_iyi]['Recall'] * 100:.2f}) değerine sahip. "
+            "Recall önemli, çünkü kaçan bir saldırı yanlış alarmdan daha tehlikelidir. "
+            "Eğitim verisindeki 5 katlı çapraz doğrulamada da birinci çıktı."
+        ),
         "modeller": metrikler,
     }

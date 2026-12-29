@@ -1,23 +1,26 @@
 {
   "Logistic Regression":{
-    "Accuracy":0.994,
-    "Precision":0.9991,
-    "Recall":0.9846,
-    "F1":0.9918,
-    "Süre (sn)":4.4588
+    "Accuracy":0.9939,
+    "Precision":0.9996,
+    "Recall":0.9838,
+    "F1":0.9916,
+    "CV F1":0.9928,
+    "Süre (sn)":7.0102
   },
   "Linear SVM":{
-    "Accuracy":0.9969,
+    "Accuracy":0.9972,
     "Precision":0.9996,
-    "Recall":0.9921,
-    "F1":0.9958,
-    "Süre (sn)":3.0831
+    "Recall":0.993,
+    "F1":0.9963,
+    "CV F1":0.9965,
+    "Süre (sn)":5.421
   },
   "Random Forest":{
-    "Accuracy":0.9961,
-    "Precision":0.9991,
-    "Recall":0.9903,
-    "F1":0.9947,
-    "Süre (sn)":6.4836
+    "Accuracy":0.996,
+    "Precision":1.0,
+    "Recall":0.989,
+    "F1":0.9945,
+    "CV F1":0.9954,
+    "Süre (sn)":9.0164
   }
 }
