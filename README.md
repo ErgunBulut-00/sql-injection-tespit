@@ -38,7 +38,7 @@ En yüksek F1 ve recall değerini verdiği için Linear SVM kullanılıyor. Sonu
 
 ## Kurulum
 
-Gerekenler: Python 3, Node.js 22 veya üstü, Git.
+Gerekenler: Python 3.12 veya üstü, Node.js 22 veya üstü, Git.
 
 ### 1. Projeyi indirme
 
